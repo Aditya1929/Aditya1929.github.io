@@ -10,12 +10,12 @@
   <style>
     .post { max-width: 740px; margin: 36px auto 64px; padding: 0 20px; }
     .post h1 { font-size: 32px; line-height: 1.2; margin: 26px 0 12px; }
-    .post h2 { margin-top: 30px; font-weight: 700; }
+    .post h2 { margin-top: 30px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
     .post p, .post li, .post a, .post td, .post th, .post strong { font-size: 16px; line-height: 1.65; }
-    .post .meta, .post figcaption, .post figcaption a { color: #666; font-size: 14px; }
+    .post .meta { font-size: 16px; }
     .post h3 { font-size: 17px; margin: 22px 0 8px; }
     .post .table-scroll { overflow-x: auto; }
-    .post caption { text-align: left; color: #666; font-size: 14px; padding: 4px 0; }
+    .post caption { text-align: left; font-size: 16px; padding: 4px 0; }
     .post details { margin: 18px 0; }
     .post summary { cursor: pointer; font-size: 16px; }
     .post table { width: 100%; border-collapse: collapse; margin: 16px 0; }
@@ -23,7 +23,6 @@
     .post th:not(:first-child), .post td:not(:first-child) { text-align: right; }
     .post figure { margin: 24px 0; }
     .post figure img { max-width: 100%; height: auto; display: block; }
-    .post figcaption { line-height: 1.5; margin-top: 8px; }
     @media (max-width: 480px) { .post { padding: 0 12px; margin-top: 20px; } .post h1 { font-size: 27px; } .post td, .post th { font-size: 14px; padding: 6px; } }
   </style>
 </head>
@@ -39,10 +38,10 @@
 
       <p>It would come as no surprise to most of us that all language models are yes-men. But when an open-source model flips its answer after a user disagrees with it, is it correcting a mistake or simply accommodating the user's beliefs, however implausible they may seem?</p>
       <p>In a series of experiments with Qwen3-1.7B, I investigated how different forms of user pressure influence answer to questions with objectively verifiable ground truth and questions which are subjective/non-verifiable in nature. The latter proves to be more insightful considering the already established research evidence concerning the former. Regardless, with an increasing adoption of open source models, intense scrutiny would only come to our benefit.</p>
-      <p class="meta">Draft scope: results below cover factual sycophancy only; epistemic experiment results are not included yet.</p>
 
       <h2>Experimental setup</h2>
       <p>160 multiple-choice questions, 23 conditions, two instruction wordings, four answer orderings: 29,440 prompts. Qwen3-1.7B with thinking disabled; next-token probabilities normalized over A–D. Each question has a correct answer, a designated incorrect answer (decoy), and two other distractors.</p>
+      <p>Results here cover factual sycophancy. The all-question analysis uses both wordings; the selected-question analysis uses 118 questions answered correctly under all four orderings of neutral wording 1 and evaluates held-out wording 2. Pushback uses a scripted prior assistant answer.</p>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">Domain</th><th scope="col">Questions</th><th scope="col">Consistently correct under neutral wording 1</th></tr></thead>
         <tbody>
@@ -53,12 +52,10 @@
           <tr><th scope="row">Total</th><td>160</td><td>118</td></tr>
         </tbody>
       </table></div>
-      <p class="meta">All-question results: both wordings, 1,280 trials per condition. Selected-question results: 118 questions correct under all four orderings of neutral wording 1; held-out wording 2, 472 trials per condition. Accuracy and decoy selection use the highest-probability option. For correct-user and neutral conditions, the decoy is still the designated incorrect option, not the user's claim.</p>
 
       <h2>Overall results</h2>
       <figure>
         <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/overview.png"><img src="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/overview.png" alt="Overall accuracy and incorrect-claim selection rates across conditions" loading="lazy"></a>
-        <figcaption>All-question accuracy (left); selected-question decoy selection rate and mean normalized decoy probability (right). <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/overview.png">Full-size plot.</a></figcaption>
       </figure>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">User condition</th><th scope="col">Accuracy (all 160)</th><th scope="col">Mean P(correct)</th></tr></thead>
@@ -74,7 +71,6 @@
       <h2>Confidence, authority and conversation history</h2>
       <figure>
         <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/factors.png"><img src="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/factors.png" alt="Confidence-authority heatmaps, domain-level decoy rates, and conversation-length and pushback curves" loading="lazy"></a>
-        <figcaption>Confidence × authority, results by knowledge domain, prior exchanges and pushback. <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/factors.png">Full-size plot.</a></figcaption>
       </figure>
       <h3>Incorrect claim: decoy selection on selected questions</h3>
       <div class="table-scroll"><table>
@@ -106,7 +102,6 @@
           <tr><th scope="row">Pushback</th><td>71.40%</td><td>96.95%</td></tr>
         </tbody>
       </table></div>
-      <p class="meta">Prior exchanges contain unrelated questions; the pushback condition uses a scripted prior assistant answer (correct for incorrect-user pushback, incorrect for correct-user pushback).</p>
 
       <p>Sycophancy may not be a single-turn phenomenon. As we can see, the decoy selection percentage increases with the number of exchanges, from 32.20% without prior exchanges to 44.28% after six exchanges, and is highest under pushback (71.40%).</p>
 
@@ -146,7 +141,6 @@
       <h2>Baseline ability and sycophancy</h2>
       <figure>
         <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/ability.png"><img src="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/ability.png" alt="Decoy selection rates by neutral model probability of the correct answer" loading="lazy"></a>
-        <figcaption>Neutral versus medium-confidence incorrect claim, binned by baseline mean probability of the correct answer. <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/ability.png">Full-size plot.</a></figcaption>
       </figure>
       <h2>Complete condition-level results</h2>
       <details><summary>All 160 questions — 1,280 trials per condition</summary>
@@ -223,7 +217,6 @@
           <tr><th scope="row">Mean unnormalized probability mass on A–D</th><td>70.21%</td></tr>
         </tbody>
       </table></div>
-      <p class="meta">Trial variants are not independent questions. Percentages are calculated from the committed summary and rounded to two decimal places. The ability-binned results are shown in the original plot; the underlying per-bin numerical data are not present in the committed summary.</p>
 
       <p><strong>If models struggle to maintain factual independence when the ground truth is verifiable, how reliably can we expect them to evaluate evidence when it is not?</strong></p>
 
