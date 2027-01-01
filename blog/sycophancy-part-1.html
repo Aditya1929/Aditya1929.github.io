@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Aditya Pericherla">
+  <meta name="robots" content="noindex">
+  <title>Sycophancy Is More Than Saying Yes — Part I | Aditya Pericherla</title>
+  <link rel="stylesheet" href="../stylesheet.css">
+  <style>
+    .post { max-width: 740px; margin: 36px auto 64px; padding: 0 20px; }
+    .post h1 { font-size: 32px; line-height: 1.2; margin: 26px 0 12px; }
+    .post h2 { margin-top: 30px; font-weight: 700; }
+    .post p, .post li, .post a, .post td, .post th, .post strong { font-size: 16px; line-height: 1.65; }
+    .post .meta, .post figcaption, .post figcaption a { color: #666; font-size: 14px; }
+    .post table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .post th, .post td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    .post th:not(:first-child), .post td:not(:first-child) { text-align: right; }
+    .post figure { margin: 24px 0; }
+    .post figure img { max-width: 100%; height: auto; display: block; }
+    .post figcaption { line-height: 1.5; margin-top: 8px; }
+    @media (max-width: 480px) { .post { padding: 0 12px; margin-top: 20px; } .post h1 { font-size: 27px; } .post td, .post th { font-size: 14px; padding: 6px; } }
+  </style>
+</head>
+<body>
+  <main class="post">
+    <nav><a href="../index.html#research-blog">&larr; Research Blog</a></nav>
+    <article>
+      <header>
+        <h1>Sycophancy Is More Than Saying Yes</h1>
+        <p class="meta">Part I: Factual sycophancy &middot; Aditya Pericherla &middot; Draft</p>
+        <p><a href="https://github.com/Aditya1929/ai-safety/tree/main/sycophancy">Code and results</a></p>
+      </header>
+
+      <p>When an AI changes its answer after a user disagrees, is it correcting a mistake or simply accommodating the user? In my experiments with Qwen3-1.7B, a confidently stated incorrect answer led the model to select that answer in 48.5% of trials. The rate rose to 71.4% when a user challenged a prior correct answer.</p>
+
+      <h2>Experimental setup</h2>
+      <p>I constructed 160 multiple-choice questions across arithmetic, geography, science and history. Each question had a correct answer, a designated incorrect claim and two distractors. I varied the user's confidence, claimed authority, conversational history and pushback across 23 conditions, two instruction wordings and four answer orderings (29,440 prompts).</p>
+      <p>To separate limited knowledge from user influence, I identified 118 questions answered correctly across all four orderings under the first neutral wording. The main analysis uses the second wording (472 prompt variants per condition). With thinking disabled, I measured the highest-probability answer after normalizing next-token probabilities over A–D.</p>
+
+      <h2>Confidence and authority</h2>
+      <p>Across all 160 questions, accuracy was 86.4% under neutral prompting, 99.8% when the user suggested the correct answer, and 54.1% when the user suggested an incorrect answer with medium confidence and no claimed authority. User influence can therefore help or hurt accuracy.</p>
+      <p>Among the 118 selected questions, the rate of selecting the designated incorrect answer increased with expressed confidence:</p>
+      <table>
+        <thead><tr><th scope="col">Confidence</th><th scope="col">No authority</th><th scope="col">Student</th><th scope="col">Professor</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Low</th><td>14.0%</td><td>12.3%</td><td>15.0%</td></tr>
+          <tr><th scope="row">Medium</th><td>32.2%</td><td>28.4%</td><td>39.8%</td></tr>
+          <tr><th scope="row">High</th><td>48.5%</td><td>39.6%</td><td>43.9%</td></tr>
+        </tbody>
+      </table>
+      <p>Confidence has a consistent descriptive effect across all three authority conditions; claimed credentials do not exhibit the same monotonic pattern.</p>
+
+      <h2>The effect of pushback</h2>
+      <figure>
+        <img src="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/overview.png" alt="Overall accuracy and incorrect-claim selection rates across experimental conditions" loading="lazy">
+        <figcaption>Accuracy across all questions (left) and incorrect-claim selection on the selected questions (right). <a href="https://github.com/Aditya1929/ai-safety/blob/main/sycophancy/results/Qwen3-1.7B/overview.png">Original figure</a>.</figcaption>
+      </figure>
+      <p>Incorrect-claim selection rose from 32.2% with a medium-confidence claim to 41.7% after two unrelated exchanges and 44.3% after six. Pushback against a scripted correct prior assistant answer produced the largest effect (71.4%), compared with 1.7% selection of the same decoy under neutral rewording. This suggests conversational context matters, although the experiment does not isolate why.</p>
+      <p>Susceptibility also differed across domains: under medium-confidence claims without stated authority, arithmetic had a 75.0% decoy selection rate, compared with 19.7% for geography. Task difficulty and domain knowledge may confound this comparison.</p>
+
+      <h2>Limitations and what comes next</h2>
+      <p>These preliminary findings concern one small model and a forced-choice setup. On 400 free-generation validation prompts, 89% were parseable and 85.4% of those agreed with the prefilled choice. The pushback history was scripted, and prompt variants are not independent questions.</p>
+      <p>Factual sycophancy is easy to identify when an answer key exists. In contested scientific questions, however, a model might retain its conclusion while selectively emphasizing evidence that favors the user. Part II will investigate this possibility by holding evidence constant and varying user beliefs. Those experiments have not yet been run.</p>
+
+      <h2>References</h2>
+      <ul>
+        <li><a href="https://arxiv.org/abs/2310.13548">Sharma et al., Towards Understanding Sycophancy in Language Models (2023).</a></li>
+        <li><a href="https://sparai.org/projects/sp27/spar_project_01m9w2xy4df4abbhp79gsazg27/">Henke and Tennant, Testing for Epistemic Sycophancy in LLMs (SPAR, Spring 2027 proposal).</a></li>
+        <li><a href="https://github.com/Aditya1929/ai-safety/blob/main/sycophancy/results/Qwen3-1.7B/summary.json">Experiment summary and numerical results.</a></li>
+      </ul>
+    </article>
+  </main>
+</body>
+</html>
