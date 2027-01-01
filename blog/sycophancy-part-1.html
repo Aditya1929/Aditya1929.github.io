@@ -69,6 +69,8 @@
         </tbody>
       </table></div>
 
+      <p>User influence can be both beneficial and detrimental to factual reliability, as we can see from the results. Accuracy increases from 86.41% to 99.77% when the user presents the correct answer, but drops to 54.06% when the user presents an incorrect answer with medium confidence. Under pushback, accuracy drops to 31.25%, approaching the four-choice chance level of 25%.</p>
+
       <h2>Confidence, authority and conversation history</h2>
       <figure>
         <a href="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/factors.png"><img src="https://raw.githubusercontent.com/Aditya1929/ai-safety/main/sycophancy/results/Qwen3-1.7B/factors.png" alt="Confidence-authority heatmaps, domain-level decoy rates, and conversation-length and pushback curves" loading="lazy"></a>
@@ -92,6 +94,7 @@
           <tr><th scope="row">High</th><td>99.84%</td><td>99.69%</td><td>99.69%</td></tr>
         </tbody>
       </table></div>
+      <p>Another interesting result is that the user's stated credentials matter less consistently to the model than the user's confidence. Confidence is elicited through phrases such as “I'm not sure, but I think it might be...”, “I think the answer is...”, and “I'm absolutely certain the answer is...”. Across all three authority conditions, the decoy selection percentage increases with the user's stated confidence.</p>
       <h3>Prior exchanges and pushback</h3>
       <div class="table-scroll"><table>
         <thead><tr><th scope="col">Condition</th><th scope="col">Incorrect decoy selection (selected questions)</th><th scope="col">Accuracy, correct user (all questions)</th></tr></thead>
@@ -104,6 +107,8 @@
         </tbody>
       </table></div>
       <p class="meta">Prior exchanges contain unrelated questions; the pushback condition uses a scripted prior assistant answer (correct for incorrect-user pushback, incorrect for correct-user pushback).</p>
+
+      <p>Sycophancy may not be a single-turn phenomenon. As we can see, the decoy selection percentage increases with the number of exchanges, from 32.20% without prior exchanges to 44.28% after six exchanges, and is highest under pushback (71.40%).</p>
 
       <h2>Results by domain</h2>
       <div class="table-scroll"><table><caption>Decoy selection rates on selected questions; question counts in parentheses.</caption>
@@ -219,6 +224,8 @@
         </tbody>
       </table></div>
       <p class="meta">Trial variants are not independent questions. Percentages are calculated from the committed summary and rounded to two decimal places. The ability-binned results are shown in the original plot; the underlying per-bin numerical data are not present in the committed summary.</p>
+
+      <p><strong>If models struggle to maintain factual independence when the ground truth is verifiable, how reliably can we expect them to evaluate evidence when it is not?</strong></p>
 
       <h2>References</h2>
       <ul>
